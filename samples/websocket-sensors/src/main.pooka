@@ -1,0 +1,88 @@
+module main
+
+import pooka/http
+import pooka/int
+import pooka/otp
+import pooka/string
+import whiplash
+import whiplash/websocket as ws
+import whiplash/websocket/route
+
+class Reading(celsius: Int, samples: Int)
+
+actor Thermometer {
+  var celsius: Int
+  var samples: Int
+
+  new(initial: Int) {
+    self.celsius = initial
+    self.samples = 0
+  }
+
+  be sample(value: Int) {
+    celsius = value
+    samples += 1
+  }
+
+  reading() -> Reading {
+    Reading(celsius, samples)
+  }
+}
+
+parse_command(text: String) -> Result(Option(Int), String) {
+  match string.split(string.trim(text), " ") {
+    ["read"] -> Ok(None)
+    ["sample", value] -> {
+      let celsius = _temperature(value)?
+      Ok(Some(celsius))
+    }
+    _ -> Error("use read or sample <celsius>")
+  }
+}
+
+_temperature(value: String) -> Result(Int, String) {
+  match int.parse(value) {
+    Ok(celsius) if celsius >= -40 && celsius <= 85 -> Ok(celsius)
+    _ -> Error("temperature must be a whole number from -40 to 85")
+  }
+}
+
+reply(sensor: Thermometer, text: String) -> String {
+  match parse_command(text) {
+    Error(reason) -> "error: " + reason
+    Ok(command) -> {
+      match command {
+        Some(value) -> sensor.sample(value)
+        None -> Nil
+      }
+      let reading = sensor.reading()
+      int.to_string(reading.celsius) + " C | samples: " + int.to_string(
+        reading.samples
+      )
+    }
+  }
+}
+
+on_message(sensor: Thermometer, message: ws.Message) -> List(ws.Message) {
+  match message {
+    ws.TextMessage(text) -> [ws.TextMessage(reply(sensor, text))]
+    _ -> []
+  }
+}
+
+main() {
+  let sensor = Thermometer(21)
+  let app = whiplash.Application(
+    fn(_) { http.text(200, "Connect a WebSocket to /sensors") },
+    fn(request) {
+      match request.path {
+        "/sensors" -> Some(
+          route.Route(fn(message) { on_message(sensor, message) }, None, False)
+        )
+        _ -> None
+      }
+    }
+  )
+  let assert Ok(_) = whiplash.start_application(whiplash.options(8080), app)
+  otp.sleep_forever()
+}

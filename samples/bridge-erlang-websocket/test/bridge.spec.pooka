@@ -1,0 +1,18 @@
+module bridge_test
+
+import main
+import whiplash/websocket as ws
+
+test "reuses the Erlang sensor reply" {
+  assert main.on_message(ws.TextMessage("temperature")) ==
+  [ws.TextMessage("temperature: 21.5 C")]
+}
+
+test "returns the Erlang error reply for an unknown command" {
+  assert main.on_message(ws.TextMessage("other")) ==
+  [ws.TextMessage("error: unknown command")]
+}
+
+test "ignores binary messages" {
+  assert main.on_message(ws.BinaryMessage(<<"temperature":utf8>>)) == []
+}

@@ -1,0 +1,36 @@
+module main
+
+import pooka/http
+import pooka/list
+import pooka/otp
+import whiplash
+import whiplash/websocket as ws
+import whiplash/websocket/route
+
+external SensorProtocol from erlang "sensor_protocol" {
+  handle_text(command: String) -> List(String)
+}
+
+on_message(message: ws.Message) -> List(ws.Message) {
+  match message {
+    ws.TextMessage(command) ->
+    list.map(SensorProtocol.handle_text(command), fn(reply) {
+      ws.TextMessage(reply)
+    })
+    _ -> []
+  }
+}
+
+main() {
+  let app = whiplash.Application(
+    fn(_) { http.text(404, "Not found") },
+    fn(request) {
+      match request.path {
+        "/sensors" -> Some(route.Route(on_message, None, False))
+        _ -> None
+      }
+    }
+  )
+  let assert Ok(_) = whiplash.start_application(whiplash.options(8080), app)
+  otp.sleep_forever()
+}

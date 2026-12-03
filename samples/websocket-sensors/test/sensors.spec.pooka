@@ -1,0 +1,27 @@
+module sensors_test
+
+import main
+import whiplash/websocket as ws
+
+test "a reading sees the preceding sample" {
+  let sensor = main.Thermometer(21)
+  assert main.reply(sensor, "read") == "21 C | samples: 0"
+  assert main.reply(sensor, "sample 24") == "24 C | samples: 1"
+  assert main.reply(sensor, "read") == "24 C | samples: 1"
+}
+
+test "invalid input leaves the actor unchanged" {
+  let sensor = main.Thermometer(21)
+  assert main.reply(sensor, "sample 90") ==
+  "error: temperature must be a whole number from -40 to 85"
+  assert main.reply(sensor, "battery") == "error: use read or sample <celsius>"
+  assert main.reply(sensor, "read") == "21 C | samples: 0"
+}
+
+test "only text frames reach the command parser" {
+  let sensor = main.Thermometer(21)
+  assert main.on_message(sensor, ws.BinaryMessage(<<"read":utf8>>)) == []
+  assert main.on_message(sensor, ws.TextMessage("read")) == [
+    ws.TextMessage("21 C | samples: 0")
+  ]
+}
