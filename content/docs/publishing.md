@@ -114,10 +114,38 @@ https://hex.pm/docs/keys
 Hex API key (hidden; Enter cancels):
 ```
 
-Paste the key at the prompt and press Enter. It is used only for this invocation:
-Pooka does not print it, save it to disk or change your shell's environment.
-An empty answer or EOF cancels the upload. If hidden input is unavailable, Pooka
-stops rather than reading the key visibly.
+Paste the key at the prompt and press Enter. Pooka does not print it or change
+your shell's environment. An empty answer or EOF cancels the upload. If hidden
+input is unavailable, Pooka stops rather than reading the key visibly.
+
+### Saving the key
+
+Since the release after Pooka 0.6.0, once Hex accepts a key you typed, Pooka
+offers to keep it for later publishes:
+
+```text
+Remember this key for later publishes, encrypted with a local password? [y/N] y
+New local password (hidden):
+Repeat the local password (hidden):
+Saved the key in ~/Library/Application Support/pooka/hex-key. Run `pooka publish --forget-key` to remove it.
+```
+
+The key is encrypted with AES-256-GCM under your local password and saved in
+Pooka's folder in your user configuration directory, readable only by you. It
+is never written in the clear. Next time, Pooka asks only for the local password:
+
+```text
+Local password for your saved Hex key (hidden; Enter skips):
+```
+
+Press Enter, or give a wrong password, and Pooka asks for the API key as before.
+If Hex rejects the saved key, the replacement you type can be saved over it.
+`HEX_API_KEY` still takes priority, and `--yes` never reads the saved key.
+To remove it:
+
+```sh
+pooka publish --forget-key
+```
 
 You may instead configure `HEX_API_KEY` or `HEXPM_API_KEY` in your environment.
 Pooka uses the first nonempty value, preferring `HEX_API_KEY`. It does not ask for
