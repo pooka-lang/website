@@ -120,7 +120,7 @@ input is unavailable, Pooka stops rather than reading the key visibly.
 
 ### Saving the key
 
-Since the release after Pooka 0.6.0, once Hex accepts a key you typed, Pooka
+Since Pooka 0.7.0, once Hex accepts a key you typed, Pooka
 offers to keep it for later publishes:
 
 ```text
@@ -198,7 +198,7 @@ Hex holds them for approval; they are not public yet.
 Approve at https://hex.pm/dashboard/staged-releases/hexpm/night_library/1.0.0 (expires at 2026-12-28T10:00:00Z)
 ```
 
-Since the release after Pooka 0.6.0, `--wait` keeps the command running until the decision:
+Since Pooka 0.7.0, `--wait` keeps the command running until the decision:
 
 ```sh
 pooka publish --yes --wait
