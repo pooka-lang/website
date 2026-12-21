@@ -116,10 +116,49 @@ Formats every source file in the project, or only the files you name. `pooka fmt
 ## pooka docs
 
 ```text
-pooka docs
+pooka docs [--check]
 ```
 
 Generates HTML documentation from your `////` and `///` comments, plus any extra pages listed in [`pooka.toml`](/docs/configuration/#documentation-pages). The front page shows your README, and credits the [`authors`](/docs/configuration/#authors) from `pooka.toml`. Open `build/dev/docs/<package>/index.html` in a browser to read it.
+
+| Option | Effect |
+| --- | --- |
+| `--check` | Build and run the complete programs in your documentation instead of writing pages. Exits with an error if any fail. |
+
+### Checking examples
+
+Since the release after Pooka 0.6.0, `pooka docs --check` tries every example a reader might copy. It looks in the README, the extra pages and the doc comments of your own modules, and picks out each fenced `pooka` block that declares a module and a `main()`:
+
+````markdown
+```pooka
+module main
+
+import night_library
+
+main() {
+  let assert 3 = night_library.add(1, 2)
+}
+```
+````
+
+The examples are built together against your package and its dependencies, so they can import anything your own code can. Each one then runs on its own. A block without `module` and `main()` is a snippet, and is left alone.
+
+When an example fails, the error names the file and the line of its opening fence:
+
+```text
+error: the example at README.md:12 did not finish
+```
+
+An example that doesn't compile shows the usual diagnostics. They point at a copy in `build/doc-examples/`, named after where the example was found, such as `src/example_readme_md_12.pooka` for line 12 of the README.
+
+Two words after `pooka` change what happens to a block:
+
+| Fence | Effect |
+| --- | --- |
+| ` ```pooka ignore ` | Skip the block. Use it for programs that need files or generated code the package doesn't have. |
+| ` ```pooka no_run ` | Build the block, but don't run it. Use it for programs that run until stopped, such as servers. |
+
+An example still running after 10 seconds is stopped and reported, with a reminder about `no_run`. Both kinds of block are still highlighted as Pooka in the generated pages.
 
 ## pooka add
 
