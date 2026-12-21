@@ -45,6 +45,8 @@ repository = { type = "github", user = "your-name", repo = "night_library" }
 
 **Use only Hex dependencies.** A published package can depend only on other packages from Hex. Replace any `path` or `git` dependencies before publishing. Development dependencies do not count, because they stay at home.
 
+**Check your examples.** `pooka docs --check` builds and runs the complete programs in your README, documentation pages and doc comments, so the code readers copy still works. Running it in CI keeps it that way. [Checking examples](/docs/cli/#checking-examples) explains which blocks it runs.
+
 **No native components, yet.** Packages with `[native.*]` components cannot be published, because their code is built on one particular machine.
 
 The [pooka.toml guide](/docs/configuration/) explains every field.
