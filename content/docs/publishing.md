@@ -160,6 +160,24 @@ Pooka shows the same preview as a dry run, then asks before it uploads. Say yes,
 
 New public packages require approval by default. With a publishing key, Hex can stage the package instead of making it public straight away. Pooka still uploads the documentation, so Hex can attach both archives to the same pending release. Pooka prints the approval link; open it, verify with your authenticator, compare the checksums and approve. You do not need to run a second documentation command. A staged upload is accepted, but is not public until approved. See [Hex staged publishing](https://hex.pm/docs/publish#staged-publishing).
 
+### Waiting for approval
+
+Hex holds a release published with an API key while the package's **Settings > Staged publishing** is on, which it is by default for new public packages. Pooka says so, and shows when the held release lapses:
+
+```text
+Uploaded night_library 1.0.0 package and documentation.
+Hex holds them for approval; they are not public yet.
+Approve at https://hex.pm/dashboard/staged-releases/hexpm/night_library/1.0.0 (expires at 2026-12-28T10:00:00Z)
+```
+
+Since the release after Pooka 0.6.0, `--wait` keeps the command running until the decision:
+
+```sh
+pooka publish --yes --wait
+```
+
+Pooka reads the release's status every five seconds with the same key it published with, so the key needs API Read permission. Once an owner approves, it prints where the package and its documentation live. It fails if the release is rejected, expires after Hex's seven days, or changes while you wait. In CI, a waiting job holds the pipeline until someone approves, so give it a timeout.
+
 If Hex refuses, Pooka shows Hex's explanation. Authentication retries apply only
 to the failed upload: if the package succeeded and documentation needs a new key,
 the package is not sent again. If the documentation still fails, Pooka reports
