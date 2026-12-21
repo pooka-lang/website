@@ -127,7 +127,7 @@ Generates HTML documentation from your `////` and `///` comments, plus any extra
 
 ### Checking examples
 
-Since the release after Pooka 0.6.0, `pooka docs --check` tries every example a reader might copy. It looks in the README, the extra pages and the doc comments of your own modules, and picks out each fenced `pooka` block that declares a module and a `main()`:
+Since Pooka 0.7.0, `pooka docs --check` tries every example a reader might copy. It looks in the README, the extra pages and the doc comments of your own modules, and picks out each fenced `pooka` block that declares a module and a `main()`:
 
 ````markdown
 ```pooka
